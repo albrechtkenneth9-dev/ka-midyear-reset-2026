@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="KA Reset">
+  <title>KA Mid-Year Reset 2026</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --navy:        #0a1628;
+      --navy-card:   #0f1f38;
+      --navy-mid:    #0d1a2e;
+      --gold:        #d4af37;
+      --gold-dim:    #9a7d20;
+      --gold-light:  #e8cc66;
+      --text:        #e8ecf2;
+      --text-muted:  #8a9bb5;
+      --text-dim:    #546070;
+      --dad:         #e09840;
+      --health:      #38b2a0;
+      --alc:         #7eb8d4;
+      --biz:         #6b9ef0;
+      --green:       #4caf87;
+      --yellow:      #e0b840;
+      --red:         #e05c5c;
+      --border:      rgba(212,175,55,0.15);
+      --nav-h:       68px;
+      --safe-b:      env(safe-area-inset-bottom, 0px);
+    }
+    html { height: 100%; overflow: hidden; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--navy);
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.6;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* ── Screens ── */
+    .screens {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      bottom: calc(var(--nav-h) + var(--safe-b));
+      overflow: hidden;
+    }
+    .screen {
+      display: none;
+      position: absolute;
+      inset: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 24px;
+    }
+    .screen.active { display: block; }
+
+    /* ── Bottom Nav ── */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: calc(var(--nav-h) + var(--safe-b));
+      padding-bottom: var(--safe-b);
+      background: var(--navy-mid);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      padding-top: 8px;
+      z-index: 100;
+    }
+    .nav-btn {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      cursor: pointer;
+      padding: 6px 4px;
+      min-height: 44px;
+      -webkit-tap-highlight-color: transparent;
+      transition: color 0.2s;
+    }
+    .nav-btn.active { color: var(--gold); }
+    .nav-btn .nav-icon { font-size: 20px; line-height: 1; }
+    .nav-btn .nav-label { font-size: 10px; font-weight: 600; letter-spacing: 0.3px; }
+
+    /* ── Shared ── */
+    .screen-header {
+      padding: 20px 20px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--navy);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .screen-title { font-size: 22px; font-weight: 800; color: var(--text); letter-spacing: -0.4px; }
+    .screen-sub { font-size: 13px; color: var(--text-muted); margin-top: 4px; line-height: 1.4; }
+    .content-pad { padding: 14px 16px; }
+    .card {
+      background: var(--navy-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 12px;
+    }
+    .pillar-dad    { border-left: 3px solid var(--dad); }
+    .pillar-health { border-left: 3px solid var(--health); }
+    .pillar-alc    { border-left: 3px solid var(--alc); }
+    .pillar-biz    { border-left: 3px solid var(--biz); }
+    .field-label {
+      font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+      text-transform: uppercase; color: var(--text-dim);
+      margin-bottom: 8px; display: block;
+    }
+    textarea, input[type="text"] {
+      width: 100%;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 16px;
+      font-family: inherit;
+      padding: 12px 14px;
+      outline: none;
+      transition: border-color 0.2s;
+      resize: none;
+      -webkit-appearance: none;
+    }
+    textarea:focus, input[type="text"]:focus { border-color: var(--gold-dim); background: rgba(255,255,255,0.06); }
+    textarea::placeholder, input[type="text"]::placeholder { color: var(--text-dim); font-style: italic; }
+    textarea { min-height: 80px; }
+    input[type="text"] { min-height: 48px; }
+
+    /* ── HOME ── */
+    .home-hero { padding: 28px 20px 16px; text-align: center; }
+    .home-greeting { font-size: 12px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
+    .home-headline { font-size: 28px; font-weight: 800; color: var(--text); letter-spacing: -0.5px; line-height: 1.2; margin-bottom: 6px; }
+    .home-date { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; }
+    .progress-section { margin: 0 16px 14px; padding: 16px; background: var(--navy-card); border: 1px solid var(--border); border-radius: 14px; }
+    .progress-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-dim); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
+    .progress-labels .mid { color: var(--gold); font-weight: 700; }
+    .progress-bg { background: var(--navy-mid); border-radius: 4px; height: 6px; position: relative; overflow: visible; }
+    .progress-fill { background: linear-gradient(90deg, var(--gold-dim), var(--gold)); width: 50%; height: 100%; border-radius: 4px; }
+    .progress-dot { position: absolute; right: 50%; top: 50%; transform: translate(50%,-50%); width: 14px; height: 14px; background: var(--gold); border: 2px solid var(--navy); border-radius: 50%; box-shadow: 0 0 12px rgba(212,175,55,0.5); }
+    .progress-note { font-size: 12px; color: var(--text-dim); text-align: center; margin-top: 8px; }
+    .home-section-label { padding: 0 16px; margin-bottom: 8px; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-dim); }
+    .pillar-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 16px; margin-bottom: 14px; }
+    .pillar-status-card {
+      background: var(--navy-card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px 12px; display: flex; align-items: center; gap: 10px;
+      min-height: 64px; cursor: pointer; -webkit-tap-highlight-color: transparent;
+      transition: border-color 0.2s;
+    }
+    .pillar-status-card:active { border-color: var(--gold-dim); }
+    .p-icon { font-size: 20px; flex-shrink: 0; }
+    .p-info { display: flex; flex-direction: column; gap: 5px; }
+    .p-name { font-size: 13px; font-weight: 700; color: var(--text-muted); }
+    .p-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--text-dim); transition: background 0.2s; }
+    .p-dot.green  { background: var(--green); }
+    .p-dot.yellow { background: var(--yellow); }
+    .p-dot.red    { background: var(--red); }
+    .focus-card { margin: 0 16px 16px; background: linear-gradient(135deg,#0f2040,var(--navy)); border: 1px solid rgba(212,175,55,0.25); border-radius: 14px; padding: 20px; }
+    .focus-label { font-size: 10px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; display: block; }
+    .focus-text { font-size: 17px; font-weight: 600; color: var(--text); line-height: 1.45; }
+
+    /* ── AUDIT ── */
+    .collapsible-section { margin-bottom: 10px; }
+    .collapse-trigger {
+      width: 100%; background: var(--navy-card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px 18px; display: flex; align-items: center;
+      gap: 12px; cursor: pointer; -webkit-tap-highlight-color: transparent;
+      text-align: left; min-height: 64px; transition: border-color 0.2s;
+    }
+    .collapse-trigger.open { border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom-color: transparent; }
+    .c-icon { font-size: 22px; }
+    .c-title { flex: 1; font-size: 16px; font-weight: 700; color: var(--text); }
+    .c-chevron { font-size: 12px; color: var(--text-dim); transition: transform 0.2s; }
+    .collapse-trigger.open .c-chevron { transform: rotate(180deg); }
+    .collapse-body {
+      display: none; background: var(--navy-card); border: 1px solid var(--border);
+      border-top: none; border-bottom-left-radius: 14px; border-bottom-right-radius: 14px;
+      padding: 16px 18px;
+    }
+    .collapse-body.open { display: block; }
+    .audit-q { margin-bottom: 18px; }
+    .audit-q:last-child { margin-bottom: 0; }
+    .audit-q-num { font-size: 10px; font-weight: 800; color: var(--text-dim); letter-spacing: 1px; display: block; margin-bottom: 4px; }
+    .audit-q-text { font-size: 15px; color: var(--text); line-height: 1.5; margin-bottom: 8px; }
+
+    /* ── GOALS ── */
+    .goal-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .goal-icon { font-size: 20px; }
+    .goal-title { font-size: 13px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+    .g-dad    .goal-title { color: var(--dad); }
+    .g-health .goal-title { color: var(--health); }
+    .g-alc    .goal-title { color: var(--alc); }
+    .g-biz    .goal-title { color: var(--biz); }
+    .ritual-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .ritual-num { font-size: 11px; font-weight: 800; color: var(--text-dim); min-width: 16px; flex-shrink: 0; }
+    .alc-note-box { margin-top: 12px; background: rgba(126,184,212,0.06); border: 1px solid rgba(126,184,212,0.15); border-radius: 10px; padding: 12px 14px; font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+    .alc-note-box strong { color: var(--alc); }
+
+    /* ── CHECK-IN ── */
+    .month-tabs { display: flex; gap: 8px; padding: 12px 16px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .month-tabs::-webkit-scrollbar { display: none; }
+    .month-tab { flex-shrink: 0; background: transparent; border: 1px solid var(--border); border-radius: 20px; color: var(--text-dim); font-size: 13px; font-weight: 600; padding: 8px 16px; cursor: pointer; min-height: 44px; -webkit-tap-highlight-color: transparent; transition: all 0.15s; font-family: inherit; }
+    .month-tab.active { background: rgba(212,175,55,0.12); color: var(--gold); border-color: var(--gold-dim); }
+    .checkin-card { background: var(--navy-card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; margin-bottom: 12px; }
+    .checkin-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 8px; }
+    .checkin-title { font-size: 16px; font-weight: 700; color: var(--text); }
+    .status-cycle {
+      display: flex; align-items: center; gap: 5px;
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 20px; padding: 8px 12px; cursor: pointer; min-height: 44px;
+      -webkit-tap-highlight-color: transparent; transition: all 0.2s;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.3px; color: var(--text-dim);
+      font-family: inherit; white-space: nowrap; flex-shrink: 0;
+    }
+    .status-cycle.green  { background: rgba(76,175,135,0.2);  border-color: var(--green);  color: var(--green); }
+    .status-cycle.yellow { background: rgba(224,184,64,0.2);  border-color: var(--yellow); color: var(--yellow); }
+    .status-cycle.red    { background: rgba(224,92,92,0.2);   border-color: var(--red);    color: var(--red); }
+    .s-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+    .checkin-q { margin-bottom: 12px; }
+    .checkin-q:last-child { margin-bottom: 0; }
+    .checkin-q-text { font-size: 14px; color: var(--text-muted); line-height: 1.45; margin-bottom: 6px; }
+    .checkin-q textarea { min-height: 60px; }
+
+    /* ── COMMIT ── */
+    .commit-hero { padding: 24px 20px 0; text-align: center; }
+    .commit-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); margin-bottom: 6px; display: block; }
+    .commit-title { font-size: 24px; font-weight: 800; color: var(--text); margin-bottom: 4px; }
+    .commit-sub { font-size: 14px; color: var(--text-muted); margin-bottom: 20px; line-height: 1.4; }
+    .piper-card { background: linear-gradient(135deg,#0f2040,var(--navy)); border: 1px solid rgba(212,175,55,0.3); border-radius: 14px; padding: 20px; margin-bottom: 12px; }
+    .piper-prompt { font-size: 16px; font-weight: 700; color: var(--text); line-height: 1.5; margin-bottom: 6px; }
+    .piper-prompt em { color: var(--gold); font-style: normal; }
+    .piper-note { font-size: 13px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.5; }
+    .piper-card textarea { min-height: 120px; }
+    .statement-card { background: var(--navy-card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; margin-bottom: 12px; }
+    .statement-card p { font-size: 16px; line-height: 1.85; color: var(--text); }
+    .statement-card em { color: var(--gold); font-style: normal; font-weight: 700; }
+    .statement-sig { font-size: 13px; color: var(--text-dim); text-align: center; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .share-btn {
+      width: 100%; background: rgba(212,175,55,0.1); border: 1px solid var(--gold-dim);
+      border-radius: 14px; color: var(--gold); font-size: 16px; font-weight: 700;
+      padding: 16px; cursor: pointer; min-height: 56px; display: flex; align-items: center;
+      justify-content: center; gap: 8px; -webkit-tap-highlight-color: transparent;
+      transition: all 0.2s; margin-bottom: 12px; font-family: inherit;
+    }
+    .share-btn:active { background: rgba(212,175,55,0.2); }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed; bottom: calc(var(--nav-h) + var(--safe-b) + 12px); left: 50%;
+      transform: translateX(-50%); background: var(--navy-card); border: 1px solid var(--gold-dim);
+      color: var(--gold); font-size: 14px; font-weight: 600; padding: 12px 24px;
+      border-radius: 100px; z-index: 200; opacity: 0; transition: opacity 0.3s;
+      pointer-events: none; white-space: nowrap;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+<div class="screens">
+
+  <!-- ═══════════════ HOME ═══════════════ -->
+  <div class="screen active" id="screen-home">
+    <div class="home-hero">
+      <div class="home-greeting">Kenneth Albrecht · KA Consulting</div>
+      <div class="home-headline">Second half<br>starts now.</div>
+      <div class="home-date" id="today-date"></div>
+    </div>
+    <div class="progress-section">
+      <div class="progress-labels">
+        <span>Jan 1</span><span class="mid">► You are here</span><span>Dec 31</span>
+      </div>
+      <div class="progress-bg">
+        <div class="progress-fill"></div>
+        <div class="progress-dot"></div>
+      </div>
+      <div class="progress-note">50% of 2026 is gone. The other 50% is yours to shape.</div>
+    </div>
+    <div class="home-section-label">Today's Pillar Status — Tap to Set</div>
+    <div class="pillar-grid">
+      <div class="pillar-status-card" onclick="cyclePillarStatus('dad')">
+        <span class="p-icon">👧</span>
+        <div class="p-info"><div class="p-name">Fatherhood</div><div class="p-dot" id="dot-dad"></div></div>
+      </div>
+      <div class="pillar-status-card" onclick="cyclePillarStatus('health')">
+        <span class="p-icon">💪</span>
+        <div class="p-info"><div class="p-name">Health</div><div class="p-dot" id="dot-health"></div></div>
+      </div>
+      <div class="pillar-status-card" onclick="cyclePillarStatus('alc')">
+        <span class="p-icon">🥃</span>
+        <div class="p-info"><div class="p-name">Alcohol</div><div class="p-dot" id="dot-alc"></div></div>
+      </div>
+      <div class="pillar-status-card" onclick="cyclePillarStatus('biz')">
+        <span class="p-icon">⚡</span>
+        <div class="p-info"><div class="p-name">Business</div><div class="p-dot" id="dot-biz"></div></div>
+      </div>
+    </div>
+    <div class="focus-card">
+      <span class="focus-label">🎯 Today's Focus</span>
+      <div class="focus-text" id="daily-focus"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ AUDIT ═══════════════ -->
+  <div class="screen" id="screen-audit">
+    <div class="screen-header">
+      <div class="screen-title">The Honest Audit</div>
+      <div class="screen-sub">No spin. Four questions per pillar. Write the first thing that comes up.</div>
+    </div>
+    <div class="content-pad">
+
+      <!-- Fatherhood -->
+      <div class="collapsible-section">
+        <button class="collapse-trigger pillar-dad" onclick="toggleCollapse(this)">
+          <span class="c-icon">👧</span><span class="c-title">Fatherhood</span><span class="c-chevron">▼</span>
+        </button>
+        <div class="collapse-body">
+          <div class="audit-q"><span class="audit-q-num">Q1</span><div class="audit-q-text">If you had to give yourself an honest grade as a father for the first six months — not the grade you'd like, the one you've earned — what is it, and why?</div><textarea data-key="audit-dad-1" oninput="save(this)" placeholder="Write it straight..."></textarea></div>
+          <div class="audit-q"><span class="audit-q-num">Q2</span><div class="audit-q-text">How many times in the last 30 days did Piper get your full attention — phone down, eyes on her? Be specific, not approximate.</div><textarea data-key="audit-dad-2" oninput="save(this)" placeholder="Be honest about the number..."></textarea></div>
+          <div class="audit-q"><span class="audit-q-num">Q3</span><div class="audit-q-text">What does Piper actually know about who her dad is and what he's trying to build? Does she understand, even in a small way, why you work the way you do?</div><textarea data-key="audit-dad-3" oninput="save(this)" placeholder="What does she see?"></textarea></div>
+          <div class="audit-q"><span class="audit-q-num">Q4</span><div class="audit-q-text">If Piper were asked to describe her dad right now — to a friend today — what does she actually say?</div><textarea data-key="audit-dad-4" oninput="save(this)" placeholder="Don't guess what you want her to say. What's real?"></textarea></div>
+        </div>
+      </div>
+
+      <!-- Health -->
+      <div class="collapsible-section">
+        <button class="collapse-trigger pillar-health" onclick="toggleCollapse(this)">
+          <span class="c-icon">💪</span><span class="c-title">Health</span><span class="c-chevron">▼</span>
+        </button>
+        <div class="collapse-body">
+          <div class="audit-q"><span class="audit-q-num">Q1</span><div class="audit-q-text">What is your body actually telling you right now that you've been rationalizing, postponing, or just not listening to?</div><textarea data-key="audit-health-1" oninput="save(this)" placeholder="Energy, weight, sleep, pain, warning signs..."></textarea></div>
+          <div class="audit-q"><span class="audit-q-num">Q2</span><div class="audit-q-text">When did you last feel genuinely good physically — clear-headed, energetic, in your body? What was different about your life then?</div><textarea data-key="audit-health-2" oninput="save(this)" placeholder="When was that, and what were you doing differently?"></textarea></div>
+          <div class="audit-q"><span class="audit-q-num">Q3</span><div class="audit-q-text">On a typical week, what's the actual gap between the health choices you intend to make and the ones you actually make?</div><textarea data-key="audit-health-3" oninput="save(this)" placeholder="What keeps falling off?"></textarea></div>
+          <div class="audit-q"><span class="audit-q-num">Q4</span><div class="audit-q-text">If your current physical habits continue unchanged for the next five years — no better, no worse — where do you land? Be specific.</div><textarea data-key="audit-health-4" oninput="save(this)" placeholder="Project it forward honestly..."></textarea></div>
+        </div>
+      </div>
+
+      <!-- Alcohol -->
+      <div class="collapsible-section">
+        <button class="collapse-trigger pillar-alc" onclick="toggleCollapse(this)">
+          <span class="c-icon">🥃</span><span class="c-title">Alcohol</span><span class="c-chevron">▼</span>
+        </button>
+        <div class="collapse-body">
+          <div class="audit-q"><span class="audit-q-num">Q1</span><div class="audit-q-text">In the last 30 days, when did alcohol genuinely serve you? And when did it cost you something — sleep, a sharp morning, a moment you'd redo?</div><textarea data-key="audit-alc-1" oninput="save(this)" placeholder="Both sides of the ledger..."></textarea></div>
+          <div class="audit-q"><span class="audit-q-num">Q2</span><div class="audit-q-text">What's the honest reason you reach for it most often? Stress relief? Habit? Social comfort? Numbing something?</div><textarea data-key="audit-alc-2" oninput="save(this)" placeholder="Not judgment — just clarity..."></textarea></div>
+          <div class="audit-q"><span class="audit-q-num">Q3</span><div class="audit-q-text">Has alcohol affected any relationships, decisions, or mornings in the last six months in ways you'd rather it hadn't?</div><textarea data-key="audit-alc-3" oninput="save(this)" placeholder="Just for you, not for anyone else..."></textarea></div>
+          <div class="audit-q"><span class="audit-q-num">Q4</span><div class="audit-q-text">What would "in control" actually look like for you — not a pledge, just a version of yourself you'd be proud of? Are you there right now?</div><textarea data-key="audit-alc-4" oninput="save(this)" placeholder="Define your own standard..."></textarea></div>
+        </div>
+      </div>
+
+      <!-- Business -->
+      <div class="collapsible-section">
+        <button class="collapse-trigger pillar-biz" onclick="toggleCollapse(this)">
+          <span class="c-icon">⚡</span><span class="c-title">KA Consulting</span><span class="c-chevron">▼</span>
+        </button>
+        <div class="collapse-body">
+          <div class="audit-q"><span class="audit-q-num">Q1</span><div class="audit-q-text">List the five things you said you'd build or accomplish with KA Consulting by July 1st. Mark which ones actually happened.</div><textarea style="min-height:120px" data-key="audit-biz-1" oninput="save(this)" placeholder="1. ___ · Done / Not done&#10;2. ___ · Done / Not done&#10;3. ___ · Done / Not done&#10;4. ___ · Done / Not done&#10;5. ___ · Done / Not done"></textarea></div>
+          <div class="audit-q"><span class="audit-q-num">Q2</span><div class="audit-q-text">Where did you actually spend your time this year — building, learning, outreach — versus where you planned to? What ate the most hours?</div><textarea data-key="audit-biz-2" oninput="save(this)" placeholder="Planned vs. actual..."></textarea></div>
+          <div class="audit-q"><span class="audit-q-num">Q3</span><div class="audit-q-text">Do you have a paying client yet? If yes — how'd you land them? If no — what's the honest reason, not the story you tell yourself?</div><textarea data-key="audit-biz-3" oninput="save(this)" placeholder="The real answer, not the polished one..."></textarea></div>
+          <div class="audit-q"><span class="audit-q-num">Q4</span><div class="audit-q-text">What's the one thing you keep avoiding that you know — if you actually did it consistently — is the real unlock for this business?</div><textarea data-key="audit-biz-4" oninput="save(this)" placeholder="The thing you already know..."></textarea></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ GOALS ═══════════════ -->
+  <div class="screen" id="screen-goals">
+    <div class="screen-header">
+      <div class="screen-title">H2 Goals</div>
+      <div class="screen-sub">One clear goal per pillar. Three weekly actions that make it real.</div>
+    </div>
+    <div class="content-pad">
+
+      <!-- Fatherhood -->
+      <div class="card pillar-dad g-dad">
+        <div class="goal-header"><span class="goal-icon">👧</span><span class="goal-title">Fatherhood — July to December</span></div>
+        <label class="field-label">My H2 Goal with Piper</label>
+        <input type="text" data-key="goal-dad-main" oninput="save(this)" placeholder="e.g. One fully protected, phone-off outing with Piper every week...">
+        <div style="height:12px"></div>
+        <label class="field-label">3 Weekly Actions That Make It Real</label>
+        <div class="ritual-row"><span class="ritual-num">1</span><input type="text" data-key="goal-dad-1" oninput="save(this)" placeholder="e.g. Dedicated Piper morning — Saturday or Sunday, her pick..."></div>
+        <div class="ritual-row"><span class="ritual-num">2</span><input type="text" data-key="goal-dad-2" oninput="save(this)" placeholder="e.g. End-of-day check-in — 10 min, asking about her day, listening..."></div>
+        <div class="ritual-row"><span class="ritual-num">3</span><input type="text" data-key="goal-dad-3" oninput="save(this)" placeholder="e.g. One thing per month that's just hers — her activity, her choice..."></div>
+      </div>
+
+      <!-- Health -->
+      <div class="card pillar-health g-health">
+        <div class="goal-header"><span class="goal-icon">💪</span><span class="goal-title">Health — July to December</span></div>
+        <label class="field-label">My H2 Health Goal (Specific, Measurable)</label>
+        <input type="text" data-key="goal-health-main" oninput="save(this)" placeholder="e.g. Down 20 lbs by Dec 31 / Run a 5K / Get bloodwork to X...">
+        <div style="height:12px"></div>
+        <label class="field-label">3 Habits That Get You There</label>
+        <div class="ritual-row"><span class="ritual-num">1</span><input type="text" data-key="goal-health-1" oninput="save(this)" placeholder="e.g. Walk 20+ min every day — non-negotiable..."></div>
+        <div class="ritual-row"><span class="ritual-num">2</span><input type="text" data-key="goal-health-2" oninput="save(this)" placeholder="e.g. No eating after 8pm..."></div>
+        <div class="ritual-row"><span class="ritual-num">3</span><input type="text" data-key="goal-health-3" oninput="save(this)" placeholder="e.g. In bed by 10:30pm on weeknights..."></div>
+      </div>
+
+      <!-- Alcohol -->
+      <div class="card pillar-alc g-alc">
+        <div class="goal-header"><span class="goal-icon">🥃</span><span class="goal-title">Alcohol — Your Framework</span></div>
+        <label class="field-label">My Personal Standard for H2</label>
+        <input type="text" data-key="goal-alc-main" oninput="save(this)" placeholder="e.g. No more than X drinks/week, at least 3 alcohol-free days...">
+        <div style="height:12px"></div>
+        <label class="field-label">3 Practical Tools for Staying in Control</label>
+        <div class="ritual-row"><span class="ritual-num">1</span><input type="text" data-key="goal-alc-1" oninput="save(this)" placeholder="e.g. Log it every week — awareness is the mechanism..."></div>
+        <div class="ritual-row"><span class="ritual-num">2</span><input type="text" data-key="goal-alc-2" oninput="save(this)" placeholder="e.g. Identify your 2 highest-risk situations and plan them in advance..."></div>
+        <div class="ritual-row"><span class="ritual-num">3</span><input type="text" data-key="goal-alc-3" oninput="save(this)" placeholder="e.g. One clear-headed week per month — a reset, not a punishment..."></div>
+        <div class="alc-note-box"><strong>On control as a goal:</strong> Setting your own limits and sticking to them is a legitimate aim. The log is your accountability tool, not anyone else's. If you consistently can't hold the limits you set for yourself, that's worth paying attention to.</div>
+      </div>
+
+      <!-- Business -->
+      <div class="card pillar-biz g-biz">
+        <div class="goal-header"><span class="goal-icon">⚡</span><span class="goal-title">KA Consulting — July to December</span></div>
+        <label class="field-label">My H2 Business Milestone</label>
+        <input type="text" data-key="goal-biz-main" oninput="save(this)" placeholder="e.g. First paying client by Oct 1 / $X MRR by Dec 31...">
+        <div style="height:12px"></div>
+        <label class="field-label">3 Weekly Actions That Drive Revenue</label>
+        <div class="ritual-row"><span class="ritual-num">1</span><input type="text" data-key="goal-biz-1" oninput="save(this)" placeholder="e.g. 5 genuine outreach messages/week — personalized, not blasts..."></div>
+        <div class="ritual-row"><span class="ritual-num">2</span><input type="text" data-key="goal-biz-2" oninput="save(this)" placeholder="e.g. One piece of visible content/week — LinkedIn, newsletter, demo..."></div>
+        <div class="ritual-row"><span class="ritual-num">3</span><input type="text" data-key="goal-biz-3" oninput="save(this)" placeholder="e.g. Sunday business review — 30 min, pipeline check, next week priority..."></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ CHECK-IN ═══════════════ -->
+  <div class="screen" id="screen-checkin">
+    <div class="screen-header">
+      <div class="screen-title">Monthly Check-In</div>
+      <div class="screen-sub">30 min at end of month. Tap the badge to set your status.</div>
+    </div>
+    <div class="month-tabs">
+      <button class="month-tab active" data-month="jul" onclick="switchMonth(this)">July</button>
+      <button class="month-tab" data-month="aug" onclick="switchMonth(this)">August</button>
+      <button class="month-tab" data-month="sep" onclick="switchMonth(this)">September</button>
+      <button class="month-tab" data-month="oct" onclick="switchMonth(this)">October</button>
+      <button class="month-tab" data-month="nov" onclick="switchMonth(this)">November</button>
+      <button class="month-tab" data-month="dec" onclick="switchMonth(this)">December</button>
+    </div>
+    <div class="content-pad" id="checkin-content"></div>
+  </div>
+
+  <!-- ═══════════════ COMMIT ═══════════════ -->
+  <div class="screen" id="screen-commit">
+    <div class="commit-hero">
+      <span class="commit-eyebrow">For Kenneth · July 3, 2026</span>
+      <div class="commit-title">The Commitment</div>
+      <div class="commit-sub">Read this on hard days. Not because it's magic — because it's true.</div>
+    </div>
+    <div class="content-pad">
+      <div class="piper-card">
+        <div class="piper-prompt">Piper is 25. She's sitting with a close friend, talking about her dad. <em>What does the best version of that conversation look like?</em></div>
+        <div class="piper-note">Not "what do you hope she says." What would she say if you actually became who you're capable of being? Write it in her voice if it helps.</div>
+        <textarea data-key="commit-piper" oninput="save(this)" placeholder="'My dad was someone who...'"></textarea>
+        <div style="height:14px"></div>
+        <label class="field-label">Your Anchor Phrase</label>
+        <input type="text" data-key="commit-anchor" oninput="save(this)" placeholder="My anchor: 'I am building this for Piper. Everything else is in service of that.'">
+      </div>
+
+      <div class="statement-card">
+        <p>
+          Piper is watching. Not judging — she doesn't do that yet. She's just learning what a man looks like when things are hard.<br><br>
+          I want her to see someone who showed up anyway. Who kept his word to himself even when no one else was checking. Who built something real — not perfect, not overnight, but real — out of belief and discipline and the kind of love that expresses itself through <em>doing the work</em>.<br><br>
+          The business matters because it buys me time and options — and eventually, it buys her a father who isn't stressed all the time. The health matters because I want to be fully present for all of it, for a long time. Taking control of alcohol is about being sharp, awake, and actually there when it counts.<br><br>
+          None of this has to be perfect. I don't need a perfect second half of 2026. I need an <em>honest</em> one — where I keep moving, stay clear, and let her see that when it got hard, her dad kept going.<br><br>
+          That's the standard. That's enough.
+        </p>
+        <div class="statement-sig">Kenneth Albrecht · Capital Region, NY · July 2026</div>
+      </div>
+
+      <button class="share-btn" onclick="shareCommitment()">
+        <span>↑</span> Share / Save My Commitment
+      </button>
+    </div>
+  </div>
+
+</div><!-- /screens -->
+
+<!-- Bottom Nav -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-screen="home" onclick="switchTab(this)">
+    <span class="nav-icon">🏠</span><span class="nav-label">Home</span>
+  </button>
+  <button class="nav-btn" data-screen="audit" onclick="switchTab(this)">
+    <span class="nav-icon">📋</span><span class="nav-label">Audit</span>
+  </button>
+  <button class="nav-btn" data-screen="goals" onclick="switchTab(this)">
+    <span class="nav-icon">🎯</span><span class="nav-label">Goals</span>
+  </button>
+  <button class="nav-btn" data-screen="checkin" onclick="switchTab(this)">
+    <span class="nav-icon">📅</span><span class="nav-label">Check-In</span>
+  </button>
+  <button class="nav-btn" data-screen="commit" onclick="switchTab(this)">
+    <span class="nav-icon">💬</span><span class="nav-label">Commit</span>
+  </button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── Daily focus prompts ──────────────────────────────────────────
+  const PROMPTS = [
+    "What's one thing Piper will remember about today?",
+    "Did you move your body today? Even 10 minutes counts.",
+    "How many drinks this week so far? Is that where you want to be?",
+    "Did you do one thing for KA Consulting today?",
+    "Call or text Piper today if you haven't.",
+    "What's one thing you're proud of this week?",
+    "What would you do differently if Piper were watching right now?",
+    "Water, sleep, move — which one needs attention today?",
+    "One prospect touchpoint today — email, call, or LinkedIn.",
+    "Write down one win from this week before it disappears."
+  ];
+
+  // ── Check-in data ────────────────────────────────────────────────
+  const PILLARS = [
+    { icon:'👧', title:'Fatherhood', id:'dad', questions:[
+      'Did Piper get the protected time I committed to — every week this month?',
+      'What\'s one specific moment this month I\'m proud of as a father?',
+      'What\'s one moment I let her down, was distracted, or wasn\'t the dad I want to be?',
+      'What does next month look like for us — is there something specific I want to do for her?'
+    ]},
+    { icon:'💪', title:'Health', id:'health', questions:[
+      'What\'s my metric right now — weight, energy, fitness — and how does it compare to last month?',
+      'Which of my three habits held this month, and which didn\'t? What got in the way?',
+      'How did I feel physically this month, in one honest sentence?',
+      'What\'s one adjustment I\'m making for next month — not a restart, just a refinement?'
+    ]},
+    { icon:'🥃', title:'Alcohol', id:'alc', questions:[
+      'Did I hold my weekly limit every week this month? Best week and hardest week?',
+      'What\'s the pattern I\'m seeing in when and why I drink? Has it shifted?',
+      'What did staying in control make possible — or what did losing control cost?',
+      'Am I still comfortable with the standard I set for myself, or does it need to be adjusted?'
+    ]},
+    { icon:'⚡', title:'KA Consulting', id:'biz', questions:[
+      'Revenue or pipeline progress this month — actual numbers, not stories about the future.',
+      'Did I do my 3 weekly revenue-generating actions every week? Where did I slip, and why?',
+      'What\'s the clearest signal this month — positive or negative — about what\'s actually working?',
+      'If someone asked "What does KA Consulting do?", can I answer in under 30 seconds? What\'s my answer?'
+    ]}
+  ];
+
+  let currentMonth = 'jul';
+  const STATUS_VALS  = ['', 'green', 'yellow', 'red'];
+  const STATUS_LABELS= { '':'Set Status', green:'On Track', yellow:'Needs Attention', red:'Course Correct' };
+  const PILLAR_CYCLE = ['', 'green', 'yellow', 'red'];
+
+  // ── Init ─────────────────────────────────────────────────────────
+  document.addEventListener('DOMContentLoaded', () => {
+    const now  = new Date();
+    document.getElementById('today-date').textContent =
+      now.toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+
+    const dayIdx = Math.floor((Date.now() - new Date('2025-01-01').getTime()) / 86400000);
+    document.getElementById('daily-focus').textContent = '“' + PROMPTS[dayIdx % PROMPTS.length] + '”';
+
+    loadAll();
+    renderCheckin('jul');
+    ['dad','health','alc','biz'].forEach(p => {
+      const s = localStorage.getItem('home-status-' + p);
+      if (s) applyDot(p, s);
+    });
+  });
+
+  // ── Tab switching ────────────────────────────────────────────────
+  function switchTab(btn) {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-' + btn.dataset.screen).classList.add('active');
+  }
+
+  // ── localStorage ─────────────────────────────────────────────────
+  function save(el) {
+    if (el.dataset.key) localStorage.setItem(el.dataset.key, el.value);
+  }
+  function loadAll() {
+    document.querySelectorAll('[data-key]').forEach(el => {
+      const v = localStorage.getItem(el.dataset.key);
+      if (v !== null) el.value = v;
+    });
+  }
+
+  // ── Collapsible ──────────────────────────────────────────────────
+  function toggleCollapse(trigger) {
+    const body = trigger.nextElementSibling;
+    const open = body.classList.contains('open');
+    trigger.classList.toggle('open', !open);
+    body.classList.toggle('open', !open);
+  }
+
+  // ── Home pillar status dots ───────────────────────────────────────
+  function cyclePillarStatus(pillar) {
+    const cur = localStorage.getItem('home-status-' + pillar) || '';
+    const next = PILLAR_CYCLE[(PILLAR_CYCLE.indexOf(cur) + 1) % PILLAR_CYCLE.length];
+    localStorage.setItem('home-status-' + pillar, next);
+    applyDot(pillar, next);
+  }
+  function applyDot(pillar, status) {
+    const dot = document.getElementById('dot-' + pillar);
+    if (dot) dot.className = 'p-dot' + (status ? ' ' + status : '');
+  }
+
+  // ── Check-in rendering ────────────────────────────────────────────
+  function switchMonth(btn) {
+    document.querySelectorAll('.month-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    currentMonth = btn.dataset.month;
+    renderCheckin(currentMonth);
+  }
+
+  function renderCheckin(monthId) {
+    const container = document.getElementById('checkin-content');
+    let html = '';
+    PILLARS.forEach(p => {
+      const sKey    = 'ci-' + monthId + '-' + p.id + '-status';
+      const saved   = localStorage.getItem(sKey) || '';
+      const sClass  = saved ? ' ' + saved : '';
+      const sLabel  = STATUS_LABELS[saved] || STATUS_LABELS[''];
+      html += `<div class="checkin-card">
+        <div class="checkin-header">
+          <div class="checkin-title">${p.icon} ${p.title}</div>
+          <button class="status-cycle${sClass}" data-skey="${sKey}" onclick="cycleStatus(this)">
+            <span class="s-dot"></span><span class="s-lbl">${sLabel}</span>
+          </button>
+        </div>`;
+      p.questions.forEach((q, i) => {
+        const qKey = 'ci-' + monthId + '-' + p.id + '-q' + (i + 1);
+        const qVal = esc(localStorage.getItem(qKey) || '');
+        html += `<div class="checkin-q">
+          <div class="checkin-q-text">${q}</div>
+          <textarea data-key="${qKey}" oninput="save(this)" placeholder="Write your answer...">${qVal}</textarea>
+        </div>`;
+      });
+      html += '</div>';
+    });
+    container.innerHTML = html;
+  }
+
+  function cycleStatus(btn) {
+    const cur  = STATUS_VALS.find(s => s && btn.classList.contains(s)) || '';
+    const next = STATUS_VALS[(STATUS_VALS.indexOf(cur) + 1) % STATUS_VALS.length];
+    STATUS_VALS.forEach(s => { if (s) btn.classList.remove(s); });
+    if (next) btn.classList.add(next);
+    btn.querySelector('.s-lbl').textContent = STATUS_LABELS[next] || STATUS_LABELS[''];
+    if (btn.dataset.skey) localStorage.setItem(btn.dataset.skey, next);
+  }
+
+  function esc(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // ── Share ─────────────────────────────────────────────────────────
+  function shareCommitment() {
+    const piper  = localStorage.getItem('commit-piper')  || '[not yet written]';
+    const anchor = localStorage.getItem('commit-anchor') || '"I am building this for Piper."';
+    const text   = [
+      'KA Mid-Year Reset 2026 — My Commitment',
+      '', 'Piper at 25:', piper,
+      '', 'My Anchor:', anchor,
+      '', 'The commitment I made to myself on July 3, 2026.',
+      '— Kenneth Albrecht'
+    ].join('\n');
+    if (navigator.share) {
+      navigator.share({ title: 'KA Reset 2026', text }).catch(() => {});
+    } else {
+      navigator.clipboard.writeText(text)
+        .then(() => toast('Copied to clipboard ✓'))
+        .catch(()  => toast('Take a screenshot to save'));
+    }
+  }
+
+  // ── Toast ────────────────────────────────────────────────────────
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 2600);
+  }
+</script>
+</body>
+</html>
