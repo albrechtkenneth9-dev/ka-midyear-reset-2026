@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>True Cost of the Season Calculator</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#0F1B2D;background:#F4F6F9;-webkit-text-size-adjust:100%}
+.top{background:#12263F;color:#fff;padding:22px 18px 18px}.top small{color:#F2C230;font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:11px}
+.top h1{margin:6px 0 4px;font-size:26px;line-height:1.1}.top p{margin:0;color:#C9D4E3;font-size:14px}
+.wrap{max-width:560px;margin:0 auto;padding:14px 14px 40px}
+.card{background:#fff;border-radius:14px;padding:14px 16px;margin:12px 0;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.card h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#C8102E;margin:0 0 8px}
+.note{font-size:12px;color:#5A6472;line-height:1.45}
+button{font-family:inherit}
+.btn{border:0;border-radius:10px;padding:10px 14px;font-weight:700;font-size:14px;cursor:pointer;background:#E4EBF3;color:#12263F}
+
+.row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #EEF1F5}.row:last-child{border:0}
+.row label{flex:1;font-weight:700;font-size:15px}.row label span{display:block;font-weight:400;font-size:12px;color:#5A6472}
+.money{position:relative;width:120px}.money:before{content:'$';position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#5A6472}
+input{width:100%;font:inherit;font-size:17px;padding:10px 10px 10px 22px;border:2px solid #E0C55A;background:#FFF8D6;border-radius:10px;text-align:right;color:#0000C8}
+.num input{padding-left:10px;width:84px}
+.total{display:flex;justify-content:space-between;align-items:baseline;background:#12263F;color:#fff;border-radius:14px;padding:16px 18px;margin:12px 0;position:sticky;top:8px;z-index:5}
+.total b{font-size:30px;color:#F2C230}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#F4F6F9;border-radius:12px;padding:12px}.stat div{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#5A6472}.stat b{font-size:22px;color:#12263F}
+.actions{display:flex;gap:8px;flex-wrap:wrap}@media print{.actions,.total{position:static}.actions{display:none}}
+</style></head><body>
+<div class="top"><small>Youth sports budget</small><h1>True Cost of the Season</h1><p>Type your numbers in the yellow boxes. Totals update as you go.</p></div>
+<div class="wrap">
+<div class="total"><span>Total season cost</span><b id="total">$0</b></div>
+<div class="card"><h2>Season expenses</h2><div id="items"></div></div>
+<div class="card"><h2>Your season</h2>
+<div class="row num"><label>Months in the season<span>First practice to last game</span></label><input id="months" type="number" inputmode="numeric" min="0"></div>
+<div class="row num"><label>Games or events<span>Each game day or tournament</span></label><input id="games" type="number" inputmode="numeric" min="0"></div>
+<div class="row num"><label>Kids playing<span>Your children playing this season</span></label><input id="kids" type="number" inputmode="numeric" min="0"></div>
+</div>
+<div class="card"><h2>Reality check</h2><div class="grid">
+<div class="stat"><div>Per month</div><b id="pm">$0</b></div><div class="stat"><div>Per game</div><b id="pg">$0</b></div>
+<div class="stat"><div>All kids, season</div><b id="ak">$0</b></div><div class="stat"><div>Per week, all kids</div><b id="pw">$0</b></div>
+</div><p class="note">"All kids" assumes each child's season costs about the same.</p></div>
+<div class="actions"><button class="btn" id="clear">Clear the sample numbers</button><button class="btn" id="sample">Show the sample again</button><button class="btn" onclick="print()">Print or save as PDF</button></div>
+<p class="note">The starting numbers are a sample season, not a benchmark. Your entries are saved on this device only. Planning tool, not financial advice.</p>
+</div>
+<script>
+const ITEMS=[["Registration & team fees",1200,"Dues, team fee, insurance"],["Uniforms & gear",450,"Jerseys, cleats, glove, bat, helmet"],["Lessons & training",900,"Lessons, clinics, camps, cage time"],["Tournament fees",600,"Entry fees the team fee doesn't cover"],["Gas & travel",480,"Miles, tolls, parking"],["Hotels",900,"Overnight tournament weekends"],["Food on the road",360,"Meals out on game days"],["Team gifts & fundraisers",100,"Coach gifts, party, fundraisers"],["Snack bar & concessions",180,"Snacks, drinks, gate fees"],["Miscellaneous",120,"Pictures, spirit wear, everything else"]];const SAMPLE={months:6,games:24,kids:1};
+const KEY='trueCostSeason.v1';const $=id=>document.getElementById(id);
+const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
+$('items').innerHTML=ITEMS.map((it,i)=>'<div class="row"><label>'+it[0]+'<span>'+it[2]+'</span></label><div class="money"><input id="i'+i+'" type="number" inputmode="decimal" min="0"></div></div>').join('');
+function load(d){ITEMS.forEach((it,i)=>$('i'+i).value=d?d['i'+i]??'':it[1]);['months','games','kids'].forEach(k=>$(k).value=d?d[k]??'':SAMPLE[k]);}
+function val(id){const v=parseFloat($(id).value);return isNaN(v)?0:v;}
+function calc(){let t=0;const save={};ITEMS.forEach((_,i)=>{t+=val('i'+i);save['i'+i]=$('i'+i).value});['months','games','kids'].forEach(k=>save[k]=$(k).value);
+const m=val('months'),g=val('games'),k=val('kids');const all=t*k;
+$('total').textContent=fmt(t);$('pm').textContent=fmt(m>0?t/m:0);$('pg').textContent=fmt(g>0?t/g:0);$('ak').textContent=fmt(all);$('pw').textContent=fmt(m>0?all/(m*52/12):0);
+try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
+let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+load(saved);calc();document.addEventListener('input',calc);
+$('clear').onclick=()=>{load({});calc()};$('sample').onclick=()=>{load(null);calc()};
+</script></body></html>
